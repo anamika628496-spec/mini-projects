@@ -47,7 +47,7 @@ The main observation for me was that for `N = 4`, compute takes 10 cycles, but l
 
 ## Waveform
 
-![Top-level GTKWave waveform](results/waveform_tb_top.png)
+![Top-level GTKWave waveform](results/accelerator wave.png)
 
 This waveform is from the top-level test. It shows the controller going from LOAD to COMPUTE to OUTPUT and then DONE. It also shows input handshaking during loading and output backpressure during output. In this test, compute cycles reached 10 and stall cycles reached 2.
 
