@@ -30,37 +30,37 @@ module tb_pe;
         $dumpfile("tb_pe.vcd");
         $dumpvars(0, tb_pe);
 
-        // Reset
+        
         rst = 1; en = 1; a_in = 9; b_in = 9;
         @(posedge clk); #1; check(0, 0, 0, "reset wins over en");
         rst = 0;
 
-        // Cycle: 2*3 = 6
+        
         en = 1; a_in = 2; b_in = 3;
         @(posedge clk); #1; check(6, 2, 3, "2*3");
 
-        // Cycle: 6 + (-1*4) = 2
+       
         a_in = -1; b_in = 4;
         @(posedge clk); #1; check(2, -1, 4, "-1*4");
 
-        // Cycle: 2 + (5*0) = 2
+      
         a_in = 5; b_in = 0;
         @(posedge clk); #1; check(2, 5, 0, "5*0");
 
-        // en=0: everything freezes
+       
         en = 0; a_in = 100; b_in = 100;
         @(posedge clk); #1; check(2, 5, 0, "en=0 freeze");
 
-        // clear with en=1: acc resets, forwarding still happens
+      
         en = 1; clear = 1; a_in = 7; b_in = 8;
         @(posedge clk); #1; check(0, 7, 8, "clear+forward");
         clear = 0;
 
-        // Signed extremes: (-128)*(-128) = 16384
+       
         a_in = -128; b_in = -128;
         @(posedge clk); #1; check(16384, -128, -128, "min*min");
 
-        // 16384 + (127 * -128) = 16384 - 16256 = 128
+      
         a_in = 127; b_in = -128;
         @(posedge clk); #1; check(128, 127, -128, "max*min");
 
