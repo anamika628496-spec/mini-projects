@@ -1,25 +1,3 @@
-// Top level: controller + valid/ready streaming + cycle counters.
-//
-// How one job runs, in order:
-//   IDLE    : waiting. Moves to LOAD automatically.
-//   LOAD    : accepts 2N rows on the input stream. First N rows are
-//             A (row 0 first), next N rows are B. One row per
-//             transfer, N signed 8-bit values packed per row:
-//             value k of a row sits in bits [k*8 +: 8].
-//   COMPUTE : feeds the array with skewing for 3N-2 cycles.
-//             Row i of A starts i cycles late, column j of B
-//             starts j cycles late.
-//   OUTPUT  : sends N rows of C on the output stream, row 0 first.
-//             Each row packs N signed 32-bit values:
-//             value k sits in bits [k*32 +: 32]. The row is held
-//             stable while out_valid=1 and out_ready=0.
-//   DONE    : one cycle, done=1. Then back to IDLE for the next job.
-//
-// Counters (measured by the hardware itself, reset each job):
-//   total_cycles   : cycles spent in LOAD + COMPUTE + OUTPUT
-//   compute_cycles : cycles spent in COMPUTE (should be 3N-2)
-//   stall_cycles   : cycles wasted waiting: input not valid during
-//                    LOAD, or output not accepted during OUTPUT
 
 module accelerator #(
     parameter N = 4
@@ -44,12 +22,12 @@ module accelerator #(
     localparam IDLE = 0, LOAD = 1, COMPUTE = 2, OUTPUT = 3, DONE = 4;
     reg [2:0] state;
 
-    reg [N*N*8-1:0] a_store;   // A[i][k] at bits [(i*N+k)*8 +: 8]
-    reg [N*N*8-1:0] b_store;   // B[k][j] at bits [(k*N+j)*8 +: 8]
+    reg [N*N*8-1:0] a_store;   
+    reg [N*N*8-1:0] b_store;   
 
-    reg [31:0] load_count;     // 0 .. 2N-1
-    reg [31:0] comp_cycle;     // 0 .. 3N-3
-    reg [31:0] out_count;      // 0 .. N-1
+    reg [31:0] load_count;    
+    reg [31:0] comp_cycle;     
+    reg [31:0] out_count;     
 
     wire [N*N*32-1:0] acc_out;
     reg  [N*8-1:0]    a_edge;
@@ -68,9 +46,7 @@ module accelerator #(
         .acc_out(acc_out)
     );
 
-    // Skewed feeding: during compute cycle t, row i must present
-    // A[i][t-i] (or 0 before it starts / after it ends), and
-    // column j must present B[t-j][j].
+   
     integer i, j, k;
     always @* begin
         a_edge = 0;
@@ -87,7 +63,7 @@ module accelerator #(
         end
     end
 
-    // Output row: C[out_count][0..N-1] from the accumulators.
+   
     integer m;
     always @* begin
         out_data = 0;
