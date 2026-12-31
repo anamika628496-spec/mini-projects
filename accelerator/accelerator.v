@@ -4,15 +4,15 @@ module accelerator #(
 ) (
     input  wire clk,
     input  wire rst,
-    // Input stream (rows of A, then rows of B)
+    
     input  wire              in_valid,
     output wire              in_ready,
     input  wire [N*8-1:0]    in_data,
-    // Output stream (rows of C)
+    
     output wire              out_valid,
     input  wire              out_ready,
     output reg  [N*32-1:0]   out_data,
-    // Status and counters
+    
     output wire              busy,
     output wire              done,
     output reg  [31:0]       total_cycles,
