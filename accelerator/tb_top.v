@@ -1,14 +1,4 @@
-// Directed test of the full accelerator, N=4.
-//   A = [ 1  2  3  4]    B = identity    =>    C = A
-//       [ 5  6  7  8]
-//       [-1 -2 -3 -4]
-//       [10 20 30 40]
-// The output ready signal is deliberately dropped for some cycles
-// (backpressure), so stall_cycles should be greater than 0, while
-// compute_cycles should be exactly 10.
-//
-// Run: iverilog -o sim_top pe.v systolic_array.v accelerator.v tb_top.v
-//      vvp sim_top
+
 `timescale 1ns/1ps
 module tb_top;
     reg clk = 0, rst = 1;
@@ -32,14 +22,14 @@ module tb_top;
 
     always #5 clk = ~clk;
 
-    // Backpressure pattern: ready, ready, not-ready, repeating.
+  
     integer cycle = 0;
     always @(posedge clk) begin
         cycle <= cycle + 1;
         out_ready <= (cycle % 3 != 2);
     end
 
-    // Capture output rows whenever a transfer happens.
+  
     reg [127:0] got [0:3];
     integer got_count = 0;
     always @(posedge clk) begin
@@ -69,14 +59,13 @@ module tb_top;
         $dumpvars(0, tb_top);
         repeat (2) @(posedge clk);
         #1 rst = 0;
-        wait (in_ready);   // controller has reached LOAD
+        wait (in_ready);   
 
-        // A rows
+     
         send_row(1, 2, 3, 4);
         send_row(5, 6, 7, 8);
         send_row(-1, -2, -3, -4);
         send_row(10, 20, 30, 40);
-        // B rows (identity)
         send_row(1, 0, 0, 0);
         send_row(0, 1, 0, 0);
         send_row(0, 0, 1, 0);
